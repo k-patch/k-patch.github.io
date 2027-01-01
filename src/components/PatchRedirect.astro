@@ -1,0 +1,33 @@
+---
+interface Props {
+  target: string;
+}
+
+const { target } = Astro.props;
+const absoluteTarget = new URL(target, Astro.site ?? Astro.url.origin).href;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {/** GitHub Pages serves a static page. An immediate refresh and canonical mark the move. */}
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <script is:inline define:vars={{ target }}>
+      // Preserve tab fragments on shared links before the refresh can run.
+      if (window.location.hash) {
+        var refresh = document.querySelector('meta[http-equiv="refresh"]');
+        if (refresh && refresh.parentNode) refresh.parentNode.removeChild(refresh);
+        window.location.replace(target + window.location.hash);
+      }
+    </script>
+    <link rel="canonical" href={absoluteTarget} />
+    <title>주소가 변경되었습니다 | K-Patch</title>
+  </head>
+  <body>
+    <p>
+      이 게시글은 <a href={target}>{target}</a> 로 이동했습니다.
+    </p>
+  </body>
+</html>

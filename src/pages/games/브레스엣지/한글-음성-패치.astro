@@ -1,0 +1,8 @@
+---
+import PatchRedirect from '../../../components/PatchRedirect.astro';
+import { buildGamePostPath } from '../../../utils/gameRoutes';
+
+const target = buildGamePostPath('브레스엣지', '한국어-음성-패치');
+---
+
+<PatchRedirect target={target} />

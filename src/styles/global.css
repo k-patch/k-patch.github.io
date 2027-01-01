@@ -1,0 +1,323 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+@plugin "@tailwindcss/typography";
+
+@theme {
+    --color-primary-50: #f3e8ff;
+    --color-primary-100: #e9d5ff;
+    --color-primary-200: #ddd6fe;
+    --color-primary-300: #c4b5fd;
+    --color-primary-500: #a855f7;
+    --color-primary-600: #9333ea;
+    --color-primary-700: #7e22ce;
+    --color-primary-800: #6b21a8;
+
+    --font-sans: "Pretendard", "Malgun Gothic", sans-serif;
+}
+
+/* Global button styles */
+@layer base {
+    button {
+        cursor: pointer;
+    }
+}
+
+/* Decorative brand bands: full-width 10px strips at the page top and above the footer.
+   The image keeps its aspect ratio; each band reveals only its own 10px edge. */
+.deco-strip {
+    height: 10px;
+    width: 100%;
+    flex: none;
+    background-image: url('/images/og-default.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.deco-strip--top {
+    background-position: left top;
+}
+
+.deco-strip--bottom {
+    background-position: left bottom;
+}
+
+@media print {
+    .deco-strip {
+        display: none;
+    }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f3f4f6;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}
+
+/* Modal Animations */
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.animate-fade-in {
+    animation: fade-in 0.2s ease-out;
+}
+
+.animate-scale-in {
+    animation: scale-in 0.2s ease-out;
+}
+
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Frontmatter carousel: elastic spring-back after a mouse drag past an edge. */
+[data-carousel-track] {
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-carousel-track][data-dragging="true"] {
+    transition: none;
+}
+
+/* Accordion Panel Grid Physics */
+.patch-panel-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        grid-template-rows 300ms cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 300ms cubic-bezier(0.4, 0, 0.2, 1),
+        visibility 300ms allow-discrete;
+}
+
+.patch-panel-grid[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Focus mode: while one post is open, the other rows step back so the active one reads first.
+   The panel itself stays untouched, so a row that is still collapsing never fades mid-flight. */
+[data-patch-row] {
+    transition: opacity 200ms ease;
+}
+
+/* /games/<title> spotlight: a fixed scrim darkens the page around the focused
+   game row, which is raised above it. The scrim releases once that row leaves
+   the viewport, so the page never stays dark with nothing to read. */
+[data-game-group] {
+    scroll-margin-top: 24px;
+}
+
+/* The focused game row keeps the same box as every other row; a white ring
+   (box-shadow) separates it from the scrim so only the darkened area looks
+   detached. Geometry is keyed on the route, not the scrim's visibility. */
+[data-game-group][data-game-focus="true"] {
+    border-radius: 16px;
+    border-bottom-color: transparent;
+    box-shadow: 0 0 0 12px #fff;
+}
+
+/* The card's own top border replaces the divider of the row above it. */
+[data-game-group]:has(+ [data-game-group][data-game-focus="true"]) {
+    border-bottom-color: transparent;
+}
+
+[data-game-scrim] {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(17, 24, 39, 0.3);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+}
+
+/* Without :has() the lift rules cannot apply, so never darken the page. */
+@supports selector(:has(*)) {
+    [data-game-scrim][data-active="true"] {
+        opacity: 1;
+    }
+    /* The lift must outlive the 200ms fade-out: keying it on the scrim's
+       data-active dropped the focused card under the still-fading overlay at the
+       first release frame, which read as the card darkening before it vanished. */
+    [data-game-group][data-game-focus="true"] {
+        position: relative;
+        z-index: 20;
+        background: #fff;
+    }
+}
+
+/* A row with an open file menu keeps its menu above sibling sections and above
+   the lifted card (z-20) and the keyboard focus lift (z-30). */
+[data-game-group]:has([data-file-menu]) {
+    position: relative;
+    z-index: 40;
+    background: #fff;
+}
+
+[data-patch-row]:has([data-file-menu]) {
+    transition: none;
+}
+
+[data-patch-row][data-dimmed="true"] {
+    opacity: 0.6;
+}
+
+@media (hover: hover) {
+    [data-patch-row][data-dimmed="true"]:hover {
+        opacity: 1;
+    }
+}
+
+[data-patch-row][data-dimmed="true"]:focus-within {
+    opacity: 1;
+}
+
+/* The deep-link reveal focuses the row so the first Tab lands inside the post.
+   That automatic landing is not a keyboard cursor, so it must not paint the
+   browser's focus ring over the title; the row is not tabbable, so the ring is
+   never needed there. The attribute is dropped as soon as focus leaves. */
+[data-patch-row][data-reveal-focus="true"] {
+    outline: none;
+}
+
+@media print {
+    [data-patch-row][data-dimmed="true"] {
+        opacity: 1;
+    }
+    [data-game-group][data-game-focus="true"] {
+        border-radius: 0;
+        border-width: 0 0 1px;
+        border-color: var(--color-gray-200, #e5e7eb);
+        box-shadow: none;
+    }
+    [data-game-group]:has(+ [data-game-group][data-game-focus="true"]) {
+        border-bottom-color: var(--color-gray-200, #e5e7eb);
+    }
+    [data-game-group]:has([data-file-menu]) {
+        border-radius: 0;
+        border-width: 0 0 1px;
+        border-color: var(--color-gray-200, #e5e7eb);
+    }
+    [data-game-scrim] {
+        display: none;
+    }
+}
+
+@media (forced-colors: active) {
+    [data-patch-row][data-dimmed="true"] {
+        opacity: 1;
+    }
+    [data-game-group][data-game-focus="true"] {
+        border-radius: 0;
+        border-width: 0 0 1px;
+        border-color: var(--color-gray-200, #e5e7eb);
+        box-shadow: none;
+    }
+    [data-game-group]:has(+ [data-game-group][data-game-focus="true"]) {
+        border-bottom-color: var(--color-gray-200, #e5e7eb);
+    }
+    [data-game-group]:has([data-file-menu]) {
+        border-radius: 0;
+        border-width: 0 0 1px;
+        border-color: var(--color-gray-200, #e5e7eb);
+    }
+    [data-game-scrim] {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .patch-panel-grid,
+    [data-patch-row],
+    [data-game-scrim],
+    [data-carousel-track] {
+        transition: none;
+    }
+}
+
+/* Patch body figures: before/after screenshot pairs */
+.patch-figure {
+    display: block;
+    min-width: 0;
+}
+
+.patch-figure-button {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    transition: opacity 150ms ease;
+}
+
+.patch-figure-button:hover {
+    opacity: 0.9;
+}
+
+[data-tab-section] .patch-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+}
+
+/* Keep list items tight even when a figure paragraph makes the list loose. */
+[data-tab-section] ol > li > p:first-child {
+    margin-block: 0;
+}
+
+.patch-figure-caption {
+    display: block;
+    margin-top: 0.375rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: #6b7280;
+}
+
+/* Two images in one paragraph form a before/after pair: 2-up on desktop, stacked on mobile. */
+[data-tab-section] p:has(> .patch-figure + .patch-figure) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+@media (min-width: 640px) {
+    [data-tab-section] p:has(> .patch-figure + .patch-figure) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,54 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SEO from '../../components/SEO.astro';
+import App from '../../components/App';
+import { loadPatchCatalog, toPatchList } from '../../utils/patches';
+import { toGameSegment } from '../../utils/gameRoutes';
+
+export async function getStaticPaths() {
+  // The public URL is the game title (e.g. /games/게임명). Titles are free text
+  // in content, so a title that cannot be a single URL segment must fail the
+  // build instead of silently dropping, nesting, or escaping the page path.
+  const catalog = await loadPatchCatalog();
+  const groups = toPatchList(catalog);
+  const entries = catalog.map((group) => {
+    const title = toGameSegment(group.title);
+    if (!title) {
+      throw new Error(
+        `Game title "${group.title}" cannot be used as a /games URL segment`
+      );
+    }
+    return { group, title };
+  });
+
+  const seen = new Map<string, string>();
+  for (const { group, title } of entries) {
+    const key = title.toLocaleLowerCase('ko');
+    if (seen.has(key)) {
+      throw new Error(
+        `Duplicate game title "${title}" (${seen.get(key)} and ${group.id})`
+      );
+    }
+    seen.set(key, group.id);
+  }
+
+  return entries.map(({ group, title }) => ({
+    params: { game: title },
+    props: { groups, gameId: group.id, gameTitle: group.title },
+  }));
+}
+
+const { groups, gameId, gameTitle } = Astro.props;
+const seoDescription = `${gameTitle} 게임의 한글 패치와 모드를 모아 둔 페이지입니다.`;
+---
+
+<Layout>
+  <SEO
+    slot="head"
+    title={gameTitle}
+    description={seoDescription}
+    type="website"
+    noindex
+  />
+  <App client:load initialGroups={groups} initialFocusedGameId={gameId} />
+</Layout>

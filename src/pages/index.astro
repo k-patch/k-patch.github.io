@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SEO from '../components/SEO.astro';
+import App from '../components/App';
+import { loadPatchCatalog, toPatchList } from '../utils/patches';
+
+const groups = toPatchList(await loadPatchCatalog());
+---
+
+<Layout>
+  <SEO
+    slot="head"
+    title="K-Patch | 게임 한글화 & 모드"
+    description="게임 한글화 패치, 번역 파일 및 유용한 모드를 제공하는 개인 저장소입니다."
+    type="website"
+  />
+  <App client:load initialGroups={groups} />
+</Layout>

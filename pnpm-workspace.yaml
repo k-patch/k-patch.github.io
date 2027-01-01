@@ -1,0 +1,12 @@
+allowBuilds:
+  esbuild: set this to true or false
+  sharp: set this to true or false
+minimumReleaseAgeExclude:
+  - lucide-react@1.81.0
+  - vite@8.4.0
+  - '@astrojs/internal-helpers@0.14.2'
+  - '@astrojs/react-renderer@0.1.8'
+  - '@astrojs/react@7.1.13'
+  - '@astrojs/runtime@0.1.9'
+  - '@astrojs/vite-plugin-astro@0.1.10'
+  - astro@7.5.8

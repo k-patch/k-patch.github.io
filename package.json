@@ -1,0 +1,46 @@
+{
+  "name": "k-patch-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "게임 한글화 패치, 번역 파일 및 유용한 모드를 제공하는 개인 저장소 웹사이트",
+  "author": "K-Patch",
+  "homepage": "https://k-patch.github.io",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/k-patch/k-patch.github.io.git"
+  },
+  "keywords": [
+    "game-localization",
+    "korean-translation",
+    "game-mods",
+    "gaming"
+  ],
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:ui": "npm run build && node scripts/check-grouped-ui.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.13",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.8",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.20",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

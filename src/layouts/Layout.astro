@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+import SEO from '../components/SEO.astro';
+import Footer from '../components/Footer';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#6366f1" />
+    <meta name="msapplication-TileColor" content="#6366f1" />
+    
+    <!-- Google Search Console Verification -->
+    <meta name="google-site-verification" content="I68oMe02GjZjDx11mr3AahxXuRM4Ht3YtWYP4tOmYsw" />
+    <!-- Default SEO or custom SEO from slot -->
+    <slot name="head">
+      <SEO title={title} description={description} />
+    </slot>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+  </head>
+  <body class="bg-white text-gray-800 antialiased min-h-screen flex flex-col">
+    <div aria-hidden="true" data-deco-strip class="deco-strip deco-strip--top"></div>
+    <slot />
+    <div class="mt-auto w-full">
+      <div aria-hidden="true" data-deco-strip class="deco-strip deco-strip--bottom"></div>
+      <Footer client:load />
+    </div>
+  </body>
+</html>

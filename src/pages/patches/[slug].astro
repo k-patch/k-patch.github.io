@@ -1,0 +1,21 @@
+---
+import PatchRedirect from '../../components/PatchRedirect.astro';
+import { loadPatchCatalog } from '../../utils/patches';
+import { buildGamePostPath } from '../../utils/gameRoutes';
+
+export async function getStaticPaths() {
+  const catalog = await loadPatchCatalog();
+  return catalog.flatMap((group) =>
+    group.patches
+      .filter((patch) => Boolean(patch.legacySlug))
+      .map((patch) => ({
+        params: { slug: patch.legacySlug },
+        props: { target: buildGamePostPath(group.title, patch.slug) },
+      }))
+  );
+}
+
+const { target } = Astro.props;
+---
+
+<PatchRedirect target={target} />

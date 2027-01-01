@@ -1,0 +1,65 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import SEO from '../../../components/SEO.astro';
+import App from '../../../components/App';
+import {
+  extractPlainSummary,
+  loadPatchCatalog,
+  toPatchDetail,
+  toPatchList,
+} from '../../../utils/patches';
+import { toGameSegment } from '../../../utils/gameRoutes';
+
+export async function getStaticPaths() {
+  // `/games/<title>/<slug>` is the indexed address of one patch. The game
+  // segment is the game title (see [game].astro); the slug is unique per game
+  // only, so the pair is what identifies the page.
+  const catalog = await loadPatchCatalog();
+  const groups = toPatchList(catalog);
+  return catalog.flatMap((group) => {
+    const game = toGameSegment(group.title);
+    if (!game) {
+      throw new Error(
+        `Game title "${group.title}" cannot be used as a /games URL segment`
+      );
+    }
+    return group.patches.map((patch) => {
+      const seoTitle = patch.title.includes(patch.gameTitle)
+        ? patch.title
+        : `${patch.gameTitle} - ${patch.title}`;
+      return {
+        params: { game, post: patch.slug },
+        props: {
+          groups,
+          openKey: patch.patchKey,
+          detail: toPatchDetail(patch),
+          seo: {
+            title: seoTitle,
+            description:
+              extractPlainSummary(patch.summary ?? '', 160) ||
+              extractPlainSummary(patch.description ?? '', 160) ||
+              `${seoTitle}에 대한 패치 및 모드 정보입니다.`,
+            image: patch.imageUrl || '/images/og-default.png',
+            versionDate: patch.versionDate,
+          },
+        },
+      };
+    });
+  });
+}
+
+const { groups, openKey, detail, seo } = Astro.props;
+---
+
+<Layout>
+  <SEO
+    slot="head"
+    title={seo.title}
+    description={seo.description}
+    image={seo.image}
+    type="article"
+    publishedTime={seo.versionDate}
+    modifiedTime={seo.versionDate}
+  />
+  <App client:load initialGroups={groups} initialOpenKey={openKey} initialDetail={detail} />
+</Layout>
